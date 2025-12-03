@@ -23,7 +23,7 @@ def parse_args():
         default=1,
         help='the interval of show (s), 0 is block')
     parser.add_argument(
-        '--device', default='cuda:0', help='Device used for inference')
+        '--device', default='musa:0', help='Device used for inference')
     parser.add_argument(
         '--score-thr', type=float, default=0.3, help='bbox score threshold')
     args = parser.parse_args()

@@ -83,9 +83,9 @@ def test_auto_fp16():
     assert output_x.dtype == torch.half
     assert output_y.dtype == torch.half
 
-    if torch.cuda.is_available():
-        model.cuda()
-        output_x, output_y = model(input_x.cuda(), input_y.cuda())
+    if torch.musa.is_available():
+        model.musa()
+        output_x, output_y = model(input_x.musa(), input_y.musa())
         assert output_x.dtype == torch.half
         assert output_y.dtype == torch.half
 
@@ -108,9 +108,9 @@ def test_auto_fp16():
     assert output_x.dtype == torch.half
     assert output_y.dtype == torch.float32
 
-    if torch.cuda.is_available():
-        model.cuda()
-        output_x, output_y = model(input_x.cuda(), input_y.cuda())
+    if torch.musa.is_available():
+        model.musa()
+        output_x, output_y = model(input_x.musa(), input_y.musa())
         assert output_x.dtype == torch.half
         assert output_y.dtype == torch.float32
 
@@ -136,10 +136,10 @@ def test_auto_fp16():
     assert output_y.dtype == torch.half
     assert output_z.dtype == torch.float32
 
-    if torch.cuda.is_available():
-        model.cuda()
+    if torch.musa.is_available():
+        model.musa()
         output_x, output_y, output_z = model(
-            input_x.cuda(), y=input_y.cuda(), z=input_z.cuda())
+            input_x.musa(), y=input_y.musa(), z=input_z.musa())
         assert output_x.dtype == torch.half
         assert output_y.dtype == torch.half
         assert output_z.dtype == torch.float32
@@ -166,10 +166,10 @@ def test_auto_fp16():
     assert output_y.dtype == torch.float32
     assert output_z.dtype == torch.float32
 
-    if torch.cuda.is_available():
-        model.cuda()
+    if torch.musa.is_available():
+        model.musa()
         output_x, output_y, output_z = model(
-            input_x.cuda(), y=input_y.cuda(), z=input_z.cuda())
+            input_x.musa(), y=input_y.musa(), z=input_z.musa())
         assert output_x.dtype == torch.float32
         assert output_y.dtype == torch.float32
         assert output_z.dtype == torch.float32
@@ -209,9 +209,9 @@ def test_force_fp32():
     assert output_x.dtype == torch.float32
     assert output_y.dtype == torch.float32
 
-    if torch.cuda.is_available():
-        model.cuda()
-        output_x, output_y = model(input_x.cuda(), input_y.cuda())
+    if torch.musa.is_available():
+        model.musa()
+        output_x, output_y = model(input_x.musa(), input_y.musa())
         assert output_x.dtype == torch.float32
         assert output_y.dtype == torch.float32
 
@@ -234,9 +234,9 @@ def test_force_fp32():
     assert output_x.dtype == torch.float32
     assert output_y.dtype == torch.half
 
-    if torch.cuda.is_available():
-        model.cuda()
-        output_x, output_y = model(input_x.cuda(), input_y.cuda())
+    if torch.musa.is_available():
+        model.musa()
+        output_x, output_y = model(input_x.musa(), input_y.musa())
         assert output_x.dtype == torch.float32
         assert output_y.dtype == torch.half
 
@@ -262,10 +262,10 @@ def test_force_fp32():
     assert output_y.dtype == torch.float32
     assert output_z.dtype == torch.half
 
-    if torch.cuda.is_available():
-        model.cuda()
+    if torch.musa.is_available():
+        model.musa()
         output_x, output_y, output_z = model(
-            input_x.cuda(), y=input_y.cuda(), z=input_z.cuda())
+            input_x.musa(), y=input_y.musa(), z=input_z.musa())
         assert output_x.dtype == torch.float32
         assert output_y.dtype == torch.float32
         assert output_z.dtype == torch.half
@@ -292,10 +292,10 @@ def test_force_fp32():
     assert output_y.dtype == torch.half
     assert output_z.dtype == torch.half
 
-    if torch.cuda.is_available():
-        model.cuda()
+    if torch.musa.is_available():
+        model.musa()
         output_x, output_y, output_z = model(
-            input_x.cuda(), y=input_y.cuda(), z=input_z.cuda())
+            input_x.musa(), y=input_y.musa(), z=input_z.musa())
         assert output_x.dtype == torch.half
         assert output_y.dtype == torch.half
         assert output_z.dtype == torch.half

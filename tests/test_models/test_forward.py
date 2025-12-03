@@ -164,9 +164,9 @@ def test_rpn_forward():
         'yolox/yolox_tiny_8x8_300e_coco.py'
     ])
 def test_single_stage_forward_gpu(cfg_file):
-    if not torch.cuda.is_available():
+    if not torch.musa.is_available():
         import pytest
-        pytest.skip('test requires GPU and torch+cuda')
+        pytest.skip('test requires GPU and torch+musa')
 
     model = _get_detector_cfg(cfg_file)
     model = _replace_r50_with_r18(model)
@@ -181,11 +181,11 @@ def test_single_stage_forward_gpu(cfg_file):
     imgs = mm_inputs.pop('imgs')
     img_metas = mm_inputs.pop('img_metas')
 
-    detector = detector.cuda()
-    imgs = imgs.cuda()
+    detector = detector.musa()
+    imgs = imgs.musa()
     # Test forward train
-    gt_bboxes = [b.cuda() for b in mm_inputs['gt_bboxes']]
-    gt_labels = [g.cuda() for g in mm_inputs['gt_labels']]
+    gt_bboxes = [b.musa() for b in mm_inputs['gt_bboxes']]
+    gt_labels = [g.musa() for g in mm_inputs['gt_labels']]
     losses = detector.forward(
         imgs,
         img_metas,

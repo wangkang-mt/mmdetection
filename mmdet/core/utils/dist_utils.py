@@ -74,7 +74,7 @@ def reduce_mean(tensor):
     return tensor
 
 
-def obj2tensor(pyobj, device='cuda'):
+def obj2tensor(pyobj, device='musa'):
     """Serialize picklable python object to tensor."""
     storage = torch.ByteStorage.from_buffer(pickle.dumps(pyobj))
     return torch.ByteTensor(storage).to(device=device)
@@ -89,7 +89,7 @@ def tensor2obj(tensor):
 def _get_global_gloo_group():
     """Return a process group based on gloo backend, containing all the ranks
     The result is cached."""
-    if dist.get_backend() == 'nccl':
+    if dist.get_backend() == 'mccl':
         return dist.new_group(backend='gloo')
     else:
         return dist.group.WORLD
@@ -103,7 +103,7 @@ def all_reduce_dict(py_dict, op='sum', group=None, to_float=True):
 
     NOTE: make sure that py_dict in different ranks has the same keys and
     the values should be in the same shape. Currently only supports
-    nccl backend.
+    mccl backend.
 
     Args:
         py_dict (dict): Dict to be applied all reduce op.
@@ -117,7 +117,7 @@ def all_reduce_dict(py_dict, op='sum', group=None, to_float=True):
         OrderedDict: reduced python dict object.
     """
     warnings.warn(
-        'group` is deprecated. Currently only supports NCCL backend.')
+        'group` is deprecated. Currently only supports MCCL backend.')
     _, world_size = get_dist_info()
     if world_size == 1:
         return py_dict
@@ -154,7 +154,7 @@ def all_reduce_dict(py_dict, op='sum', group=None, to_float=True):
     return out_dict
 
 
-def sync_random_seed(seed=None, device='cuda'):
+def sync_random_seed(seed=None, device='musa'):
     """Make sure different ranks share the same seed.
 
     All workers must call this function, otherwise it will deadlock.
@@ -171,7 +171,7 @@ def sync_random_seed(seed=None, device='cuda'):
     Args:
         seed (int, Optional): The seed. Default to None.
         device (str): The device where the seed will be put on.
-            Default to 'cuda'.
+            Default to 'musa'.
 
     Returns:
         int: Seed to be used.

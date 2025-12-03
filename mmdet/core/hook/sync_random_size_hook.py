@@ -27,14 +27,14 @@ class SyncRandomSizeHook(Hook):
         img_scale (tuple[int]): Size of input image. Default: (640, 640).
         interval (int): The epoch interval of change image size. Default: 1.
         device (torch.device | str): device for returned tensors.
-            Default: 'cuda'.
+            Default: 'musa'.
     """
 
     def __init__(self,
                  ratio_range=(14, 26),
                  img_scale=(640, 640),
                  interval=1,
-                 device='cuda'):
+                 device='musa'):
         warnings.warn('DeprecationWarning: SyncRandomSizeHook is deprecated. '
                       'Please use Resize pipeline to achieve similar '
                       'functions. Due to the multi-process dataloader, '

@@ -91,8 +91,8 @@ def measure_inference_speed(cfg, checkpoint, max_iter, log_interval,
         model = fuse_conv_bn(model)
 
     model = MMDistributedDataParallel(
-        model.cuda(),
-        device_ids=[torch.cuda.current_device()],
+        model.musa(),
+        device_ids=[torch.musa.current_device()],
         broadcast_buffers=False)
     model.eval()
 
@@ -104,13 +104,13 @@ def measure_inference_speed(cfg, checkpoint, max_iter, log_interval,
     # benchmark with 2000 image and take the average
     for i, data in enumerate(data_loader):
 
-        torch.cuda.synchronize()
+        torch.musa.synchronize()
         start_time = time.perf_counter()
 
         with torch.no_grad():
             model(return_loss=False, rescale=True, **data)
 
-        torch.cuda.synchronize()
+        torch.musa.synchronize()
         elapsed = time.perf_counter() - start_time
 
         if i >= num_warmup:

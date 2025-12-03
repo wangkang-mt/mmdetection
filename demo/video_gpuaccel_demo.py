@@ -24,7 +24,7 @@ def parse_args():
     parser.add_argument('config', help='Config file')
     parser.add_argument('checkpoint', help='Checkpoint file')
     parser.add_argument(
-        '--device', default='cuda:0', help='Device used for inference')
+        '--device', default='musa:0', help='Device used for inference')
     parser.add_argument(
         '--score-thr', type=float, default=0.3, help='Bbox score threshold')
     parser.add_argument('--out', type=str, help='Output video file')
@@ -52,13 +52,13 @@ def prefetch_img_metas(cfg, ori_wh):
 
 def process_img(frame_resize, img_metas, device):
     assert frame_resize.shape == img_metas['pad_shape']
-    frame_cuda = torch.from_numpy(frame_resize).to(device).float()
-    frame_cuda = frame_cuda.permute(2, 0, 1)  # HWC to CHW
+    frame_musa = torch.from_numpy(frame_resize).to(device).float()
+    frame_musa = frame_musa.permute(2, 0, 1)  # HWC to CHW
     mean = torch.from_numpy(img_metas['img_norm_cfg']['mean']).to(device)
     std = torch.from_numpy(img_metas['img_norm_cfg']['std']).to(device)
-    frame_cuda = F.normalize(frame_cuda, mean=mean, std=std, inplace=True)
-    frame_cuda = frame_cuda[None, :, :, :]  # NCHW
-    data = {'img': [frame_cuda], 'img_metas': [[img_metas]]}
+    frame_musa = F.normalize(frame_musa, mean=mean, std=std, inplace=True)
+    frame_musa = frame_musa[None, :, :, :]  # NCHW
+    data = {'img': [frame_musa], 'img_metas': [[img_metas]]}
     return data
 
 

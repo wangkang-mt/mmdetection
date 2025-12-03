@@ -565,7 +565,7 @@ class VFNetHead(ATSSHead, FCOSHead):
         bbox_weights = None
         return labels, label_weights, bbox_targets, bbox_weights
 
-    def get_anchors(self, featmap_sizes, img_metas, device='cuda'):
+    def get_anchors(self, featmap_sizes, img_metas, device='musa'):
         """Get anchors according to feature map sizes.
 
         Args:

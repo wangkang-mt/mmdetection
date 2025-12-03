@@ -272,10 +272,10 @@ def test_sync_random_size_hook():
     runner.run([loader, loader], [('train', 1), ('val', 1)])
     shutil.rmtree(runner.work_dir)
 
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         runner = _build_demo_runner()
         runner.register_hook_from_cfg(
-            dict(type='SyncRandomSizeHook', device='cuda'))
+            dict(type='SyncRandomSizeHook', device='musa'))
         runner.run([loader, loader], [('train', 1), ('val', 1)])
         shutil.rmtree(runner.work_dir)
 

@@ -74,7 +74,7 @@ class SimOTAAssigner(BaseAssigner):
                           'cost during label assignment. CPU mode is applied '
                           'in this batch. If you want to avoid this issue, '
                           'try to reduce the batch size or image size.')
-            torch.cuda.empty_cache()
+            torch.musa.empty_cache()
 
             pred_scores = pred_scores.cpu()
             priors = priors.cpu()

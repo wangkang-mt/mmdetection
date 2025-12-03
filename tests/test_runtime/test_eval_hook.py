@@ -64,7 +64,7 @@ class ExampleModel(nn.Module):
 
 
 @pytest.mark.skipif(
-    not torch.cuda.is_available(), reason='requires CUDA support')
+    not torch.musa.is_available(), reason='requires MUSA support')
 @patch('mmdet.apis.single_gpu_test', MagicMock)
 @patch('mmdet.apis.multi_gpu_test', MagicMock)
 @pytest.mark.parametrize('EvalHookCls', (EvalHook, DistEvalHook))

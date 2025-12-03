@@ -9,8 +9,8 @@ import warnings
 from setuptools import find_packages, setup
 
 import torch
-from torch.utils.cpp_extension import (BuildExtension, CppExtension,
-                                       CUDAExtension)
+from torch_musa.utils.musa_extension import (BuildExtension,
+                                       MUSAExtension)
 
 
 def readme():
@@ -28,22 +28,22 @@ def get_version():
     return locals()['__version__']
 
 
-def make_cuda_ext(name, module, sources, sources_cuda=[]):
+def make_musa_ext(name, module, sources, sources_musa=[]):
 
     define_macros = []
     extra_compile_args = {'cxx': []}
 
-    if torch.cuda.is_available() or os.getenv('FORCE_CUDA', '0') == '1':
-        define_macros += [('WITH_CUDA', None)]
-        extension = CUDAExtension
-        extra_compile_args['nvcc'] = [
-            '-D__CUDA_NO_HALF_OPERATORS__',
-            '-D__CUDA_NO_HALF_CONVERSIONS__',
-            '-D__CUDA_NO_HALF2_OPERATORS__',
+    if torch.musa.is_available() or os.getenv('FORCE_MUSA', '0') == '1':
+        define_macros += [('WITH_MUSA', None)]
+        extension = MUSAExtension
+        extra_compile_args['mcc'] = [
+            '-D__MUSA_NO_HALF_OPERATORS__',
+            '-D__MUSA_NO_HALF_CONVERSIONS__',
+            '-D__MUSA_NO_HALF2_OPERATORS__',
         ]
-        sources += sources_cuda
+        sources += sources_musa
     else:
-        print(f'Compiling {name} without CUDA')
+        print(f'Compiling {name} without MUSA')
         extension = CppExtension
 
     return extension(

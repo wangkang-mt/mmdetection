@@ -302,23 +302,23 @@ def test_general_data():
 
     # test device
     new_instance_data = GeneralData()
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         newnew_instance_data = new_instance_data.new()
-        devices = ('cpu', 'cuda')
+        devices = ('cpu', 'musa')
         for i in range(10):
             device = devices[i % 2]
             newnew_instance_data[f'{i}'] = torch.rand(1, 2, 3, device=device)
         newnew_instance_data = newnew_instance_data.cpu()
         for value in newnew_instance_data.values():
-            assert not value.is_cuda
+            assert not value.is_musa
         newnew_instance_data = new_instance_data.new()
-        devices = ('cuda', 'cpu')
+        devices = ('musa', 'cpu')
         for i in range(10):
             device = devices[i % 2]
             newnew_instance_data[f'{i}'] = torch.rand(1, 2, 3, device=device)
-        newnew_instance_data = newnew_instance_data.cuda()
+        newnew_instance_data = newnew_instance_data.musa()
         for value in newnew_instance_data.values():
-            assert value.is_cuda
+            assert value.is_musa
     # test to
     double_instance_data = instance_data.new()
     double_instance_data.long = torch.LongTensor(1, 2, 3, 4)
@@ -328,20 +328,20 @@ def test_general_data():
         if isinstance(v, torch.Tensor):
             assert v.dtype is torch.double
 
-    # test .cpu() .cuda()
-    if torch.cuda.is_available():
+    # test .cpu() .musa()
+    if torch.musa.is_available():
         cpu_instance_data = double_instance_data.new()
         cpu_instance_data.mask = torch.rand(1)
-        cuda_tensor = torch.rand(1, 2, 3).cuda()
-        cuda_instance_data = cpu_instance_data.to(cuda_tensor.device)
-        for value in cuda_instance_data.values():
-            assert value.is_cuda
-        cpu_instance_data = cuda_instance_data.cpu()
+        musa_tensor = torch.rand(1, 2, 3).musa()
+        musa_instance_data = cpu_instance_data.to(musa_tensor.device)
+        for value in musa_instance_data.values():
+            assert value.is_musa
+        cpu_instance_data = musa_instance_data.cpu()
         for value in cpu_instance_data.values():
-            assert not value.is_cuda
-        cuda_instance_data = cpu_instance_data.cuda()
-        for value in cuda_instance_data.values():
-            assert value.is_cuda
+            assert not value.is_musa
+        musa_instance_data = cpu_instance_data.musa()
+        for value in musa_instance_data.values():
+            assert value.is_musa
 
     # test detach
     grad_instance_data = double_instance_data.new()
@@ -358,11 +358,11 @@ def test_general_data():
     numpy_instance_data = tensor_instance_data.numpy()
     for value in numpy_instance_data.values():
         assert isinstance(value, np.ndarray)
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         tensor_instance_data = double_instance_data.new()
         tensor_instance_data.mask = torch.rand(2)
         tensor_instance_data.mask_1 = torch.rand(2)
-        tensor_instance_data = tensor_instance_data.cuda()
+        tensor_instance_data = tensor_instance_data.musa()
         numpy_instance_data = tensor_instance_data.numpy()
         for value in numpy_instance_data.values():
             assert isinstance(value, np.ndarray)
@@ -379,8 +379,8 @@ def test_general_data():
     assert instance_data.get('a') == instance_data['a'] == instance_data.a
     instance_data._meta = 1000
     assert '_meta' in instance_data.keys()
-    if torch.cuda.is_available():
-        instance_data.bbox = torch.ones(2, 3, 4, 5).cuda()
+    if torch.musa.is_available():
+        instance_data.bbox = torch.ones(2, 3, 4, 5).musa()
         instance_data.score = torch.ones(2, 3, 4, 4)
     else:
         instance_data.bbox = torch.ones(2, 3, 4, 5)
@@ -399,15 +399,15 @@ def test_general_data():
     cpu_instance_data = instance_data.cpu()
     for k, v in cpu_instance_data.items():
         if isinstance(v, torch.Tensor):
-            assert not v.is_cuda
+            assert not v.is_musa
 
     assert isinstance(cpu_instance_data.numpy().bbox, np.ndarray)
 
-    if torch.cuda.is_available():
-        cuda_resutls = instance_data.cuda()
-        for k, v in cuda_resutls.items():
+    if torch.musa.is_available():
+        musa_resutls = instance_data.musa()
+        for k, v in musa_resutls.items():
             if isinstance(v, torch.Tensor):
-                assert v.is_cuda
+                assert v.is_musa
 
 
 def test_instance_data():
@@ -560,11 +560,11 @@ def test_instance_data():
         instance_data['mask'] = torch.rand(num_instance, 224, 224)
         instance_data['instances_infos'] = [1] * num_instance
         instance_data['cpu_bbox'] = np.random.random((num_instance, 4))
-        if torch.cuda.is_available():
-            instance_data.cuda_tensor = torch.rand(num_instance).cuda()
-            assert instance_data.cuda_tensor.is_cuda
-            cuda_instance_data = instance_data.cuda()
-            assert cuda_instance_data.cuda_tensor.is_cuda
+        if torch.musa.is_available():
+            instance_data.musa_tensor = torch.rand(num_instance).musa()
+            assert instance_data.musa_tensor.is_musa
+            musa_instance_data = instance_data.musa()
+            assert musa_instance_data.musa_tensor.is_musa
 
         assert len(instance_data[0]) == 1
         with pytest.raises(IndexError):

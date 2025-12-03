@@ -18,7 +18,7 @@ def parse_args():
         default='127.0.0.1:8080',
         help='Address and port of the inference server')
     parser.add_argument(
-        '--device', default='cuda:0', help='Device used for inference')
+        '--device', default='musa:0', help='Device used for inference')
     parser.add_argument(
         '--score-thr', type=float, default=0.5, help='bbox score threshold')
     args = parser.parse_args()

@@ -48,7 +48,7 @@ async def main():
     else:
         print(f'Using existing checkpoint {checkpoint_file}')
 
-    device = 'cuda:0'
+    device = 'musa:0'
     model = init_detector(
         config_file, checkpoint=checkpoint_file, device=device)
 
@@ -58,7 +58,7 @@ async def main():
     streamqueue_size = 4
 
     for _ in range(streamqueue_size):
-        streamqueue.put_nowait(torch.cuda.Stream(device=device))
+        streamqueue.put_nowait(torch.musa.Stream(device=device))
 
     # test a single image and show the results
     img = mmcv.imread(os.path.join(project_dir, 'demo/demo.jpg'))
@@ -77,7 +77,7 @@ async def main():
         ]
         async_results = await asyncio.gather(*tasks)
 
-    with torch.cuda.stream(torch.cuda.default_stream()):
+    with torch.musa.stream(torch.musa.default_stream()):
         with profile_time('benchmark', 'sync'):
             sync_results = [
                 inference_detector(model, img) for _ in range(num_of_images)

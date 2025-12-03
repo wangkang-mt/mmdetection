@@ -34,7 +34,7 @@ class MaskRCNNDetector:
                  model_config,
                  checkpoint=None,
                  streamqueue_size=3,
-                 device='cuda:0'):
+                 device='musa:0'):
 
         self.streamqueue_size = streamqueue_size
         self.device = device
@@ -46,7 +46,7 @@ class MaskRCNNDetector:
     async def init(self):
         self.streamqueue = asyncio.Queue()
         for _ in range(self.streamqueue_size):
-            stream = torch.cuda.Stream(device=self.device)
+            stream = torch.musa.Stream(device=self.device)
             self.streamqueue.put_nowait(stream)
 
     if sys.version_info >= (3, 7):
@@ -64,10 +64,10 @@ class AsyncInferenceTestCase(AsyncTestCase):
     if sys.version_info >= (3, 7):
 
         async def test_simple_inference(self):
-            if not torch.cuda.is_available():
+            if not torch.musa.is_available():
                 import pytest
 
-                pytest.skip('test requires GPU and torch+cuda')
+                pytest.skip('test requires GPU and torch+musa')
 
             ori_grad_enabled = torch.is_grad_enabled()
             root_dir = os.path.dirname(os.path.dirname(__name__))

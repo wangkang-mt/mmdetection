@@ -53,7 +53,7 @@ def onnx2tensorrt(onnx_file,
         # prepare input
         one_img, one_meta = preprocess_example_input(input_config)
         img_list, img_meta_list = [one_img], [[one_meta]]
-        img_list = [_.cuda().contiguous() for _ in img_list]
+        img_list = [_.musa().contiguous() for _ in img_list]
 
         # wrap ONNX and TensorRT model
         onnx_model = ONNXRuntimeDetector(onnx_file, CLASSES, device_id=0)

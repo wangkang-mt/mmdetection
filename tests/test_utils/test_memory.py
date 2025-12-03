@@ -8,14 +8,14 @@ from mmdet.utils.memory import cast_tensor_type
 
 def test_avoidoom():
     tensor = torch.from_numpy(np.random.random((20, 20)))
-    if torch.cuda.is_available():
-        tensor = tensor.cuda()
+    if torch.musa.is_available():
+        tensor = tensor.musa()
         # get default result
         default_result = torch.mm(tensor, tensor.transpose(1, 0))
 
         # when not occurred OOM error
         AvoidCudaOOM = AvoidOOM()
-        result = AvoidCudaOOM.retry_if_cuda_oom(torch.mm)(tensor,
+        result = AvoidCudaOOM.retry_if_musa_oom(torch.mm)(tensor,
                                                           tensor.transpose(
                                                               1, 0))
         assert default_result.device == result.device and \
@@ -24,7 +24,7 @@ def test_avoidoom():
 
         # calculate with fp16 and convert back to source type
         AvoidCudaOOM = AvoidOOM(test=True)
-        result = AvoidCudaOOM.retry_if_cuda_oom(torch.mm)(tensor,
+        result = AvoidCudaOOM.retry_if_musa_oom(torch.mm)(tensor,
                                                           tensor.transpose(
                                                               1, 0))
         assert default_result.device == result.device and \
@@ -33,7 +33,7 @@ def test_avoidoom():
 
         # calculate on cpu and convert back to source device
         AvoidCudaOOM = AvoidOOM(test=True)
-        result = AvoidCudaOOM.retry_if_cuda_oom(torch.mm)(tensor,
+        result = AvoidCudaOOM.retry_if_musa_oom(torch.mm)(tensor,
                                                           tensor.transpose(
                                                               1, 0))
         assert result.dtype == default_result.dtype and \
@@ -42,7 +42,7 @@ def test_avoidoom():
 
         # do not calculate on cpu and the outputs will be same as input
         AvoidCudaOOM = AvoidOOM(test=True, to_cpu=False)
-        result = AvoidCudaOOM.retry_if_cuda_oom(torch.mm)(tensor,
+        result = AvoidCudaOOM.retry_if_musa_oom(torch.mm)(tensor,
                                                           tensor.transpose(
                                                               1, 0))
         assert result.dtype == default_result.dtype and \
@@ -51,7 +51,7 @@ def test_avoidoom():
     else:
         default_result = torch.mm(tensor, tensor.transpose(1, 0))
         AvoidCudaOOM = AvoidOOM()
-        result = AvoidCudaOOM.retry_if_cuda_oom(torch.mm)(tensor,
+        result = AvoidCudaOOM.retry_if_musa_oom(torch.mm)(tensor,
                                                           tensor.transpose(
                                                               1, 0))
         assert default_result.device == result.device and \
@@ -61,8 +61,8 @@ def test_avoidoom():
 
 def test_cast_tensor_type():
     inputs = torch.rand(10)
-    if torch.cuda.is_available():
-        inputs = inputs.cuda()
+    if torch.musa.is_available():
+        inputs = inputs.musa()
     with pytest.raises(AssertionError):
         cast_tensor_type(inputs, src_type=None, dst_type=None)
     # input is a float
@@ -88,7 +88,7 @@ def test_cast_tensor_type():
            isinstance(dict_outs, dict)
 
     # convert the input tensor to CPU and re-convert to GPU
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         cpu_device = torch.empty(0).device
         gpu_device = inputs.device
         cpu_out = cast_tensor_type(inputs, dst_type=cpu_device)

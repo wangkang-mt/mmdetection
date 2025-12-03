@@ -32,19 +32,19 @@ def test_sabl_retina_head_loss():
         loss_cls=dict(
             type='CrossEntropyLoss', use_sigmoid=True, loss_weight=1.0),
         train_cfg=cfg)
-    if torch.cuda.is_available():
-        head.cuda()
+    if torch.musa.is_available():
+        head.musa()
         # Anchor head expects a multiple levels of features per image
         feat = [
-            torch.rand(1, 3, s // (2**(i + 2)), s // (2**(i + 2))).cuda()
+            torch.rand(1, 3, s // (2**(i + 2)), s // (2**(i + 2))).musa()
             for i in range(len(head.approx_anchor_generator.base_anchors))
         ]
         cls_scores, bbox_preds = head.forward(feat)
 
         # Test that empty ground truth encourages the network
         # to predict background
-        gt_bboxes = [torch.empty((0, 4)).cuda()]
-        gt_labels = [torch.LongTensor([]).cuda()]
+        gt_bboxes = [torch.empty((0, 4)).musa()]
+        gt_labels = [torch.LongTensor([]).musa()]
 
         gt_bboxes_ignore = None
         empty_gt_losses = head.loss(cls_scores, bbox_preds, gt_bboxes,
@@ -63,9 +63,9 @@ def test_sabl_retina_head_loss():
         # When truth is non-empty then both cls and box loss should
         # be nonzero for random inputs
         gt_bboxes = [
-            torch.Tensor([[23.6667, 23.8757, 238.6326, 151.8874]]).cuda(),
+            torch.Tensor([[23.6667, 23.8757, 238.6326, 151.8874]]).musa(),
         ]
-        gt_labels = [torch.LongTensor([2]).cuda()]
+        gt_labels = [torch.LongTensor([2]).musa()]
         one_gt_losses = head.loss(cls_scores, bbox_preds, gt_bboxes, gt_labels,
                                   img_metas, gt_bboxes_ignore)
         onegt_cls_loss = sum(one_gt_losses['loss_cls'])

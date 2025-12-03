@@ -59,7 +59,7 @@ def test_standard_points_generator():
 
     assert (priors_half_offset[0][0] - priors[0][0]).sum() == 4 * 0.5 * 2
     assert (priors_half_offset[1][0] - priors[1][0]).sum() == 10 * 0.5 * 2
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         anchor_generator_cfg = dict(
             type='MlvlPointGenerator', strides=[4, 8], offset=0)
         anchor_generator = build_prior_generator(anchor_generator_cfg)
@@ -72,11 +72,11 @@ def test_standard_points_generator():
 
         # assert self.num_levels == len(featmap_sizes)
         with pytest.raises(AssertionError):
-            mlvl_points.grid_priors(featmap_sizes=[(2, 2)], device='cuda')
+            mlvl_points.grid_priors(featmap_sizes=[(2, 2)], device='musa')
         priors = mlvl_points.grid_priors(
-            featmap_sizes=[(2, 2), (4, 8)], device='cuda')
+            featmap_sizes=[(2, 2), (4, 8)], device='musa')
         priors_with_stride = mlvl_points.grid_priors(
-            featmap_sizes=[(2, 2), (4, 8)], with_stride=True, device='cuda')
+            featmap_sizes=[(2, 2), (4, 8)], with_stride=True, device='musa')
         assert len(priors) == 2
 
         # assert last dimension is (coord_x, coord_y, stride_w, stride_h).
@@ -98,7 +98,7 @@ def test_standard_points_generator():
 
         # assert the offset of 0.5 * stride
         priors_half_offset = mlvl_points_half_stride_generator.grid_priors(
-            featmap_sizes=[(2, 2), (4, 8)], device='cuda')
+            featmap_sizes=[(2, 2), (4, 8)], device='musa')
 
         assert (priors_half_offset[0][0] - priors[0][0]).sum() == 4 * 0.5 * 2
         assert (priors_half_offset[1][0] - priors[1][0]).sum() == 10 * 0.5 * 2
@@ -118,7 +118,7 @@ def test_sparse_prior():
         level_idx=0,
         device='cpu')
 
-    assert not sparse_prior.is_cuda
+    assert not sparse_prior.is_musa
     assert (sparse_prior == grid_anchors[0][prior_indexs]).all()
     sparse_prior = mlvl_points.sparse_priors(
         prior_idxs=prior_indexs,
@@ -185,49 +185,49 @@ def test_sparse_prior():
             device='cpu')
         assert (sparse_yolo_anchors == yolo_anchors[i][prior_indexs]).all()
 
-    if torch.cuda.is_available():
+    if torch.musa.is_available():
         mlvl_points = MlvlPointGenerator(strides=[4, 10], offset=0)
         prior_indexs = torch.Tensor([0, 3, 4, 5, 6, 7, 1, 2, 4, 5, 6,
-                                     9]).long().cuda()
+                                     9]).long().musa()
 
         featmap_sizes = [(6, 8), (6, 4)]
         grid_anchors = mlvl_points.grid_priors(
-            featmap_sizes=featmap_sizes, with_stride=False, device='cuda')
+            featmap_sizes=featmap_sizes, with_stride=False, device='musa')
         sparse_prior = mlvl_points.sparse_priors(
             prior_idxs=prior_indexs,
             featmap_size=featmap_sizes[0],
             level_idx=0,
-            device='cuda')
+            device='musa')
         assert (sparse_prior == grid_anchors[0][prior_indexs]).all()
         sparse_prior = mlvl_points.sparse_priors(
             prior_idxs=prior_indexs,
             featmap_size=featmap_sizes[1],
             level_idx=1,
-            device='cuda')
+            device='musa')
         assert (sparse_prior == grid_anchors[1][prior_indexs]).all()
-        assert sparse_prior.is_cuda
+        assert sparse_prior.is_musa
         mlvl_anchors = AnchorGenerator(
             strides=[16, 32],
             ratios=[1., 2.5],
             scales=[1., 5.],
             base_sizes=[4, 8])
         prior_indexs = torch.Tensor([4, 5, 6, 7, 0, 2, 50, 4, 5, 6,
-                                     9]).long().cuda()
+                                     9]).long().musa()
 
         featmap_sizes = [(13, 5), (16, 4)]
         grid_anchors = mlvl_anchors.grid_priors(
-            featmap_sizes=featmap_sizes, device='cuda')
+            featmap_sizes=featmap_sizes, device='musa')
         sparse_prior = mlvl_anchors.sparse_priors(
             prior_idxs=prior_indexs,
             featmap_size=featmap_sizes[0],
             level_idx=0,
-            device='cuda')
+            device='musa')
         assert (sparse_prior == grid_anchors[0][prior_indexs]).all()
         sparse_prior = mlvl_anchors.sparse_priors(
             prior_idxs=prior_indexs,
             featmap_size=featmap_sizes[1],
             level_idx=1,
-            device='cuda')
+            device='musa')
         assert (sparse_prior == grid_anchors[1][prior_indexs]).all()
 
         # for ssd
@@ -240,13 +240,13 @@ def test_sparse_prior():
             strides=[8, 16, 32],
             ratios=[[2], [2, 3], [2, 3]])
         ssd_anchors = anchor_generator.grid_anchors(
-            featmap_sizes, device='cuda')
+            featmap_sizes, device='musa')
         for i in range(len(featmap_sizes)):
             sparse_ssd_anchors = anchor_generator.sparse_priors(
                 prior_idxs=prior_indexs,
                 level_idx=i,
                 featmap_size=featmap_sizes[i],
-                device='cuda')
+                device='musa')
             assert (sparse_ssd_anchors == ssd_anchors[i][prior_indexs]).all()
 
         # for yolo
@@ -260,13 +260,13 @@ def test_sparse_prior():
                 [(10, 13), (16, 30), (33, 23)],
             ])
         yolo_anchors = anchor_generator.grid_anchors(
-            featmap_sizes, device='cuda')
+            featmap_sizes, device='musa')
         for i in range(len(featmap_sizes)):
             sparse_yolo_anchors = anchor_generator.sparse_priors(
                 prior_idxs=prior_indexs,
                 level_idx=i,
                 featmap_size=featmap_sizes[i],
-                device='cuda')
+                device='musa')
             assert (sparse_yolo_anchors == yolo_anchors[i][prior_indexs]).all()
 
 
@@ -309,8 +309,8 @@ def test_strides():
 
 def test_ssd_anchor_generator():
     from mmdet.core.anchor import build_anchor_generator
-    if torch.cuda.is_available():
-        device = 'cuda'
+    if torch.musa.is_available():
+        device = 'musa'
     else:
         device = 'cpu'
 
@@ -471,8 +471,8 @@ def test_ssd_anchor_generator():
 
 def test_anchor_generator_with_tuples():
     from mmdet.core.anchor import build_anchor_generator
-    if torch.cuda.is_available():
-        device = 'cuda'
+    if torch.musa.is_available():
+        device = 'musa'
     else:
         device = 'cpu'
 
@@ -506,8 +506,8 @@ def test_anchor_generator_with_tuples():
 
 def test_yolo_anchor_generator():
     from mmdet.core.anchor import build_anchor_generator
-    if torch.cuda.is_available():
-        device = 'cuda'
+    if torch.musa.is_available():
+        device = 'musa'
     else:
         device = 'cpu'
 
@@ -549,8 +549,8 @@ def test_yolo_anchor_generator():
 
 def test_retina_anchor():
     from mmdet.models import build_head
-    if torch.cuda.is_available():
-        device = 'cuda'
+    if torch.musa.is_available():
+        device = 'musa'
     else:
         device = 'cpu'
 
@@ -648,8 +648,8 @@ def test_retina_anchor():
 
 def test_guided_anchor():
     from mmdet.models import build_head
-    if torch.cuda.is_available():
-        device = 'cuda'
+    if torch.musa.is_available():
+        device = 'musa'
     else:
         device = 'cpu'
     # head configs modified from

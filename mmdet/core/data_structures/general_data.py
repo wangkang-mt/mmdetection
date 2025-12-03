@@ -32,7 +32,7 @@ class GeneralData(NiceRepr):
           `.` , `[]`, `in`, `del`, `pop(str)` `get(str)`, `keys()`,
           `values()`, `items()`. Users can also apply tensor-like methods
           to all obj:`torch.Tensor` in the `data_fileds`,
-          such as `.cuda()`, `.cpu()`, `.numpy()`, `device`, `.to()`
+          such as `.musa()`, `.cpu()`, `.numpy()`, `device`, `.to()`
           `.detach()`, `.numpy()`
 
     Args:
@@ -284,12 +284,12 @@ class GeneralData(NiceRepr):
         return new_data
 
     # Tensor-like methods
-    def cuda(self):
+    def musa(self):
         """Apply same name function to all tensors in data_fields."""
         new_data = self.new()
         for k, v in self.items():
             if isinstance(v, torch.Tensor):
-                v = v.cuda()
+                v = v.musa()
             new_data[k] = v
         return new_data
 

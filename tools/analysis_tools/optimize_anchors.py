@@ -36,7 +36,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description='Optimize anchor parameters.')
     parser.add_argument('config', help='Train config file path.')
     parser.add_argument(
-        '--device', default='cuda:0', help='Device used for calculating.')
+        '--device', default='musa:0', help='Device used for calculating.')
     parser.add_argument(
         '--input-shape',
         type=int,
@@ -72,7 +72,7 @@ class BaseAnchorOptimizer:
             Format in [width, height].
         logger (obj:`logging.Logger`): The logger for logging.
         device (str, optional): Device used for calculating.
-            Default: 'cuda:0'
+            Default: 'musa:0'
         out_dir (str, optional): Path to save anchor optimize result.
             Default: None
     """
@@ -81,7 +81,7 @@ class BaseAnchorOptimizer:
                  dataset,
                  input_shape,
                  logger,
-                 device='cuda:0',
+                 device='musa:0',
                  out_dir=None):
         self.dataset = dataset
         self.input_shape = input_shape
